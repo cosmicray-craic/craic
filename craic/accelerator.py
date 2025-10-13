@@ -1,7 +1,7 @@
 import numpy as np
 import astropy.units as u
 import astropy.constants as c
-import pytest
+
 
 class accelerator:
     """Calculates the radius and age of supernova remnant (SNR) in the Sedov-Taylor stage.

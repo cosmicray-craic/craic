@@ -211,6 +211,12 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">radius_MC</span> <span class="o">=</span> <span class="n">radius_MC</span>
         <span class="c1"># self.E_min = E_min</span>
         <span class="c1"># self.E_max = E_max</span>
+        <span class="n">allowed_types</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;Impulsive&quot;</span><span class="p">,</span> <span class="s2">&quot;Continuous&quot;</span><span class="p">}</span>
+        <span class="k">if</span> <span class="n">accel_type</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">allowed_types</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">&quot;Invalid accel_type=&#39;</span><span class="si">{</span><span class="n">accel_type</span><span class="si">}</span><span class="s2">&#39;. &quot;</span>
+                <span class="sa">f</span><span class="s2">&quot;Must be one of </span><span class="si">{</span><span class="n">allowed_types</span><span class="si">}</span><span class="s2">.&quot;</span>
+            <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">accel_type</span> <span class="o">=</span> <span class="n">accel_type</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">snr_typeII</span> <span class="o">=</span> <span class="n">snr_typeII</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">F_gal</span> <span class="o">=</span> <span class="n">F_gal</span>
@@ -235,6 +241,8 @@
             
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">D_fast</span><span class="p">:</span>
             <span class="n">tran</span><span class="o">.</span><span class="n">D_0</span> <span class="o">=</span> <span class="mi">3</span><span class="o">*</span><span class="mi">10</span><span class="o">**</span><span class="p">(</span><span class="mi">27</span><span class="p">)</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">cm</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="n">u</span><span class="o">.</span><span class="n">s</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">tran</span><span class="o">.</span><span class="n">D_0</span> <span class="o">=</span> <span class="mi">3</span><span class="o">*</span><span class="mi">10</span><span class="o">**</span><span class="p">(</span><span class="mi">26</span><span class="p">)</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">cm</span><span class="o">**</span><span class="mi">2</span> <span class="o">/</span> <span class="n">u</span><span class="o">.</span><span class="n">s</span>
     
     <span class="nd">@u</span><span class="o">.</span><span class="n">quantity_input</span><span class="p">(</span><span class="n">nh2</span><span class="o">=</span><span class="n">u</span><span class="o">.</span><span class="n">cm</span><span class="o">**-</span><span class="mi">3</span><span class="p">,</span> <span class="n">dist</span><span class="o">=</span><span class="n">u</span><span class="o">.</span><span class="n">pc</span><span class="p">,</span> <span class="n">age</span><span class="o">=</span><span class="n">u</span><span class="o">.</span><span class="n">yr</span><span class="p">)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_compute_travel_parameters</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">nh2</span><span class="p">,</span> <span class="n">dist</span><span class="p">,</span> <span class="n">age</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">u</span><span class="o">.</span><span class="n">cm</span><span class="p">,</span> <span class="n">u</span><span class="o">.</span><span class="n">pc</span><span class="p">,</span> <span class="n">u</span><span class="o">.</span><span class="n">yr</span><span class="p">,</span> <span class="n">u</span><span class="o">.</span><span class="n">pc</span><span class="p">]:</span>
@@ -255,6 +263,7 @@
 <span class="sd">        tuple</span>
 <span class="sd">            (cloud_depth, dism, ismtime, Resc)</span>
 <span class="sd">        &quot;&quot;&quot;</span>
+        
         <span class="c1"># Compute Escape time</span>
         <span class="n">tesc</span> <span class="o">=</span> <span class="n">acce</span><span class="o">.</span><span class="n">escape_time</span><span class="p">(</span><span class="n">Ep</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">Eps</span><span class="p">,</span> <span class="n">typeIIb</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">snr_typeII</span><span class="p">)</span>
         
@@ -568,6 +577,8 @@
 <span class="sd">            phi_nutau_osc : :class:`~astropy.units.Quantity`</span>
 <span class="sd">                Tau Neutrino flux. (:math:`\mathrm{TeV}^{-1}\,\mathrm{cm}^{-2}\,\mathrm{s}^{-1}`)</span>
 <span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">age</span> <span class="o">&lt;</span> <span class="mi">1050</span><span class="o">*</span><span class="n">u</span><span class="o">.</span><span class="n">yr</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;The SNR is too young.&quot;</span><span class="p">)</span>
         <span class="c1"># Compute proton travel parameters &amp; cloud penetration depth</span>
         <span class="n">cloud_depth</span><span class="p">,</span> <span class="n">dism</span><span class="p">,</span> <span class="n">ismtime</span><span class="p">,</span> <span class="n">Resc</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_compute_travel_parameters</span><span class="p">(</span><span class="n">nh2</span><span class="p">,</span> <span class="n">dist</span><span class="p">,</span> <span class="n">age</span><span class="p">)</span>
         
@@ -593,45 +604,6 @@
 </div>
 
     
-    <span class="c1"># def set_parameters(self, **kwargs):</span>
-    <span class="c1">#     &quot;&quot;&quot;</span>
-    <span class="c1">#     Update calculator parameters if needed.</span>
-        
-    <span class="c1">#     Parameters</span>
-    <span class="c1">#     ----------</span>
-    <span class="c1">#     **kwargs : dict</span>
-    <span class="c1">#         Parameter name-value pairs to update</span>
-    <span class="c1">#     &quot;&quot;&quot;</span>
-    <span class="c1">#     for key, value in kwargs.items():</span>
-    <span class="c1">#         if hasattr(self, key):</span>
-    <span class="c1">#             setattr(self, key, value)</span>
-    <span class="c1">#         else:</span>
-    <span class="c1">#             raise ValueError(f&quot;Unknown parameter: {key}&quot;)</span>
-        
-    <span class="c1">#     # Re-setup parameters if needed</span>
-    <span class="c1">#     if any(key in kwargs for key in [&#39;palpha&#39;, &#39;D_fast&#39;]):</span>
-    <span class="c1">#         self._setup_parameters()</span>
-
-
-<span class="c1"># Example usage:</span>
-<span class="c1"># SNRcloud = SNRCloudFlux(</span>
-<span class="c1">#     chi=0.05,</span>
-<span class="c1">#     distance_SNR=1000*u.pc,</span>
-<span class="c1">#     major_MC=10*u.pc,</span>
-<span class="c1">#     minor_MC=10*u.pc,</span>
-<span class="c1">#     accel_type=&#39;Impulsive&#39;,</span>
-<span class="c1">#     snr_typeII=True,</span>
-<span class="c1">#     F_gal=&quot;AMS-O2&quot;,</span>
-<span class="c1">#     palpha=2.0,</span>
-<span class="c1">#     D_fast=True,</span>
-<span class="c1">#     flag_low=True</span>
-<span class="c1"># )</span>
-
-<span class="c1"># Egs, phi_gamma, phi_nu, phi_nue_osc, phi_numu_osc, phi_nutau_osc = SNRcloud.compute_flux(</span>
-<span class="c1">#     nh2=1e3*u.cm**-3,</span>
-<span class="c1">#     dist=50*u.pc,</span>
-<span class="c1">#     age=1e4*u.yr</span>
-<span class="c1"># )</span>
 </pre></div>
 
            </div>
