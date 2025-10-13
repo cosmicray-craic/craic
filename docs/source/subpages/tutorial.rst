@@ -51,7 +51,7 @@ Optional input parameters:
 * chi = diffusion suppression factor (:py:class:`float`)
 * distance_SNR = distance of SNR from Earth (pc)
 * radius_MC = radius of the cloud (pc)
-* accel_type = acceleration type (:py:class:`str`: "Impulsive" or "Continuous")
+* accel_type = acceleration type (:py:class:`str`: "Impulsive" or "Continuous") (Continuous mode currently unavailable for extended sources)
 * snr_typeII = a flag for type II or type IA SNRs (:py:class:`bool`)
 * F_gal = flag whether or not to include which galactic CR spectrum: 
   F_gal=False (default), "AMS-O2", "DAMPE"
@@ -88,3 +88,48 @@ Plotting the resultant spectra:
     None
 
 .. image:: /_static/quickstart_tutorial.png
+
+
+Example: Gamma-ray spectra of SNRs with different ages
+------------------------------------------------------
+
+.. code-block:: python
+
+    # Age of SNR
+    ages = np.logspace(np.log10(1.99), np.log10(31.5), 5) * u.kyr
+
+    fluxes = []
+    energies = None
+
+    # Calculate resultant spectra
+    for age in ages:
+        Eg, phi, phi_nu, phi_nue, phi_numu, phi_nutau = SNRcloud.compute_flux(
+            nh2=460 * u.cm**-3,
+            dist=32 * u.pc,
+            age=age
+        )
+        if energies is None:
+            energies = Eg
+        fluxes.append(phi) # only gamma-ray fluxes
+
+    # Convert list to numpy array for easier plotting
+    fluxes = np.array([f.value for f in fluxes])  
+    energies = energies.value  # assuming Eg is in TeV
+
+    # Plot the spectra
+    plt.figure(figsize=(8, 6))
+    for i, age in enumerate(ages):
+        plt.loglog(energies, energies**2*fluxes[i], label=f"{age.to_value(u.kyr):.2f} kyr")
+
+    plt.xlabel(f"Photon Energy [{Eg.unit}]")
+    plt.ylabel(r"$E^2$dN/dE (TeV cm$^{-2}$ s$^{-1}$)")
+    plt.legend(title="SNR age")
+    plt.title(r"Slow diffusion (D$_{0}$ = 3 $\times$ 10$^{26}$ cm$^{2}$/s)")
+    plt.grid(True)
+    plt.ylim(1e-17, 1e-10)
+    plt.xlim(1e-1, 1e4)
+    plt.tight_layout()
+    plt.show()
+
+.. image:: /_static/example1.png
+
