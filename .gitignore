@@ -3,7 +3,10 @@ __pycache__/
 *.py[cod]
 *.pyo
 
-# Jupyter notebooks checkpoints
+# Sphinx — RTD builds this remotely
+docs/build/
+
+# Jupyter
 .ipynb_checkpoints/
 
 # Distribution / packaging
