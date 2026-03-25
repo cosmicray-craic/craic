@@ -2,6 +2,7 @@ import astropy.units as u
 import numpy as np
 import astropy.constants as c
 from scipy.interpolate import interp1d
+from scipy.integrate import quad
 import pandas as pd
 
 from .particles import particles
@@ -157,22 +158,58 @@ def compute_pflux_continuous_extended(Resc,
     if chi < 0 or ism < 0:
         raise ValueError(f"Input parameters must be non-negative.")
     
-    from scipy.special import erf, erfc
+    # from scipy.special import erf, erfc
 
-    raise NotImplementedError("f0 for cont. ext. case still to be revised!")
+    # raise NotImplementedError("f0 for cont. ext. case still to be revised!")
     ####### REVISION REQUIRED!! THIS NORMALISATION IS WRONG!!!
     #f0 = 2. * tran.Diffusion_Coefficient(Ep, dens, ism=1) * Ep**alpha
     #rratio = Resc / d
     #f0 = 4.*np.pi
-    f0 = 1.
-    #f0 /= erfc(rratio) * Resc**2. + erf(rratio) * 0.5 * d**(-2.) - np.exp(-rratio**2.) * Resc * d**(-1.) * np.pi**-0.5
+    # f0 = 1.
+    # #f0 /= erfc(rratio) * Resc**2. + erf(rratio) * 0.5 * d**(-2.) - np.exp(-rratio**2.) * Resc * d**(-1.) * np.pi**-0.5
     
-    #pflux = f0.decompose() * \
-    pflux = f0 *  compute_pflux_continuous_point(N_0, Ep, d, a, dens=dens,
-                chi=chi, ism=ism, alpha=alpha)
+    # #pflux = f0.decompose() * \
+    # pflux = f0 *  compute_pflux_continuous_point(N_0, Ep, d, a, dens=dens,
+    #             chi=chi, ism=ism, alpha=alpha)
 
+    # Test solution (Hayden):
+    Q_0 = N_0 / a.to(u.s)  # Injection rate (GeV/s)
+    t_pp = part.t_ppEK(dens, Ep) # p-p interaction timescale
+    sqrt_pi = np.sqrt(np.pi)
+
+    def integrand(tp_sec): 
+
+        tp_quant = tp_sec * u.s
+        Rd_cm = tran.R_diffusion(Ep, tp_quant, dens, chi=chi, ism=ism).to(u.cm).value
+        if Rd_cm <= 0: return 0
+        Rs_cm = Resc.to(u.cm).value
+        d_cm = d.to(u.cm).value
+        # Calculate f0 according to impulsive case, but integrate it later over time
+        term = sqrt_pi * Rd_cm**2 + 2 * sqrt_pi * Rs_cm**2
+        f0 = (sqrt_pi * Rd_cm**3) / (term * Rd_cm + 4 * Rs_cm * Rd_cm**2)
+
+        # Handle the R_esc -> 0 limit to avoid numerical cancellation
+        if Rs_cm / d_cm < 1e-5: 
+            # Taylor expanded Gaussian (point source limit; Eq. 3 of Mitchell et al. (2021))
+            spatial = (f0 / (np.pi**1.5 * Rd_cm**3)) * np.exp(-(d_cm**2 / Rd_cm**2)) 
+        else:
+            # Full Shell-convoluted Gaussian Profile (with shell radius of R_esc)
+            exp_minus = np.exp(-((d_cm - Rs_cm)**2 / Rd_cm**2))
+            exp_plus = np.exp(-((d_cm + Rs_cm)**2 / Rd_cm**2))
+            spatial = (f0 / (4 * np.pi * d_cm * Rs_cm * Rd_cm * sqrt_pi)) * (exp_minus - exp_plus)
+        # print("fraction of diffusion radius to escape radius is", Rd_cm/Rs_cm)
+        loss_term = np.exp(-((alpha-1)*tp_sec / t_pp).decompose().value)
+        # loss_term = 1.0 #for sanity check 1
+
+        return spatial * loss_term
+
+    integral_val, error = quad(integrand, 1e-30, a.to(u.s).value) *u.s
+
+    pflux = Q_0 * (Ep**-alpha) * (integral_val * u.cm**-3)
+    
+    return pflux.to(u.GeV**-1 * u.cm**-3)
     # Return
-    return pflux
+    # return pflux
 
 # Equals & replaces former flux.flux_calc_cont():
 #     def flux_calc_cont(self, N_0, Ep, d, a, dens, chi=0.05, ism=0):
