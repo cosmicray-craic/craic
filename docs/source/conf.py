@@ -32,6 +32,7 @@ release = '0.1.0'
 # ones.
 extensions = [
     'sphinx.ext.autodoc',
+    "sphinx.ext.autosummary",
     'sphinx.ext.napoleon',
     'sphinx.ext.viewcode',
     'sphinx.ext.intersphinx',
@@ -41,7 +42,7 @@ extensions = [
 
 # napoleon_include_return_type = False
 # autodoc_typehints = 'none'
-
+autosummary_generate = True
 
 intersphinx_mapping = {
     'python': ('https://docs.python.org/3', None),

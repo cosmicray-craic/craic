@@ -11,9 +11,9 @@ Welcome to craic's documentation!
    
    subpages/project
    subpages/installation
-   subpages/modules
    subpages/tutorial
    subpages/versions
+   api
 
 Introduction
 ------------
