@@ -3,7 +3,6 @@ import numpy as np
 import astropy.constants as c
 from scipy.interpolate import interp1d
 from scipy.integrate import quad
-import pandas as pd
 
 from .particles import particles
 from .transport import transport

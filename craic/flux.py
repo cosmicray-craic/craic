@@ -1,7 +1,6 @@
 import numpy as np
 import astropy.units as u
 from scipy.special import erfc
-from IPython import embed
 import warnings
 
 class flux:

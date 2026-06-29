@@ -561,14 +561,49 @@ class TestImpulsiveFluxCalculations:
         # Results should be different (extended has normalization factor)
         assert point_result != extended_result
 
+# class TestContinuousFluxCalculations:
+#     """Unit tests for continuous flux calculations."""
+    
+#     def setup_method(self):
+#         """Setup mock transport methods."""
+#         transport_mock.R_diffusion.return_value = 10.0 * u.pc
+#         transport_mock.Diffusion_Coefficient.return_value = 1e28 * u.cm**2 / u.s
+    
+#     def test_compute_pflux_continuous_point_basic(self):
+#         """Test basic functionality of continuous point source flux calculation."""
+#         N_0 = 1e40 * u.GeV
+#         Ep = 100 * u.GeV
+#         d = 10 * u.pc
+#         a = 1000 * u.yr
+#         dens = 1 * u.cm**-3
+        
+#         result = compute_pflux_continuous_point(N_0, Ep, d, a, dens)
+        
+#         assert result.unit == u.GeV**-1 * u.cm**-3
+#         assert result.value > 0
+#         assert np.isfinite(result.value)
+    
+#     # def test_compute_pflux_continuous_extended_raises_not_implemented(self):
+#     #     """Test that extended continuous source raises NotImplementedError."""
+#     #     Resc = 5 * u.pc
+#     #     N_0 = 1e40 * u.GeV
+#     #     Ep = 100 * u.GeV
+#     #     d = 10 * u.pc
+#     #     a = 1000 * u.yr
+#     #     dens = 1 * u.cm**-3
+        
+#     #     with pytest.raises(NotImplementedError):
+#     #         compute_pflux_continuous_extended(Resc, N_0, Ep, d, a, dens)
+
 class TestContinuousFluxCalculations:
     """Unit tests for continuous flux calculations."""
-    
+
     def setup_method(self):
         """Setup mock transport methods."""
         transport_mock.R_diffusion.return_value = 10.0 * u.pc
         transport_mock.Diffusion_Coefficient.return_value = 1e28 * u.cm**2 / u.s
-    
+        particles_mock.t_ppEK.return_value = 1e6 * u.yr
+
     def test_compute_pflux_continuous_point_basic(self):
         """Test basic functionality of continuous point source flux calculation."""
         N_0 = 1e40 * u.GeV
@@ -576,24 +611,85 @@ class TestContinuousFluxCalculations:
         d = 10 * u.pc
         a = 1000 * u.yr
         dens = 1 * u.cm**-3
-        
+
         result = compute_pflux_continuous_point(N_0, Ep, d, a, dens)
-        
+
+        # Check that result has correct units
         assert result.unit == u.GeV**-1 * u.cm**-3
-        assert result.value > 0
-        assert np.isfinite(result.value)
-    
-    def test_compute_pflux_continuous_extended_raises_not_implemented(self):
-        """Test that extended continuous source raises NotImplementedError."""
+
+        # Check that result is positive and finite
+        assert np.all(result.value > 0)
+        assert np.all(np.isfinite(result.value))
+
+    def test_compute_pflux_continuous_point_array_inputs(self):
+        """Test with array inputs."""
+        N_0 = 1e40 * u.GeV
+        Ep = [10, 100, 1000] * u.GeV
+        d = 10 * u.pc
+        a = 1000 * u.yr
+        dens = 1 * u.cm**-3
+
+        result = compute_pflux_continuous_point(N_0, Ep, d, a, dens)
+
+        assert len(result) == 3
+        assert result.unit == u.GeV**-1 * u.cm**-3
+        assert np.all(result.value > 0)
+
+    def test_compute_pflux_continuous_point_parameter_variations(self):
+        """Test how flux varies with different parameters."""
+        base_params = {
+            'N_0': 1e40 * u.GeV,
+            'Ep': 100 * u.GeV,
+            'd': 10 * u.pc,
+            'a': 1000 * u.yr,
+            'dens': 1 * u.cm**-3
+        }
+
+        base_result = compute_pflux_continuous_point(**base_params)
+
+        # Test that flux decreases with distance
+        high_d_params = base_params.copy()
+        high_d_params['d'] = 100 * u.pc
+        high_d_result = compute_pflux_continuous_point(**high_d_params)
+        assert high_d_result < base_result
+
+        # Test that flux increases with normalization
+        high_N0_params = base_params.copy()
+        high_N0_params['N_0'] = 2e40 * u.GeV
+        high_N0_result = compute_pflux_continuous_point(**high_N0_params)
+        assert high_N0_result > base_result
+
+    def test_compute_pflux_continuous_extended_basic(self):
+        """Test extended source flux calculation."""
         Resc = 5 * u.pc
         N_0 = 1e40 * u.GeV
         Ep = 100 * u.GeV
         d = 10 * u.pc
         a = 1000 * u.yr
         dens = 1 * u.cm**-3
-        
-        with pytest.raises(NotImplementedError):
-            compute_pflux_continuous_extended(Resc, N_0, Ep, d, a, dens)
+
+        result = compute_pflux_continuous_extended(Resc, N_0, Ep, d, a, dens)
+
+        assert result.unit == u.GeV**-1 * u.cm**-3
+        assert result.value > 0
+        assert np.isfinite(result.value)
+
+    def test_compute_pflux_continuous_extended_vs_point(self):
+        """Test that extended source gives different result than point source."""
+        params = {
+            'N_0': 1e40 * u.GeV,
+            'Ep': 100 * u.GeV,
+            'd': 10 * u.pc,
+            'a': 1000 * u.yr,
+            'dens': 1 * u.cm**-3
+        }
+
+        point_result = compute_pflux_continuous_point(**params)
+        extended_result = compute_pflux_continuous_extended(5*u.pc, **params)
+
+        # Results should be different (extended has normalization factor)
+        assert point_result != extended_result
+
 
 class TestRigidityCRCalculations:
     """Unit tests for rigidity and cosmic ray calculations."""
@@ -1288,77 +1384,6 @@ class TestPhysicalConsistency:
 
 #========================== Unit tests for the "particles" class ends here ===================#
 
-
-
-# Mock the particles class 
-particles_mock = Mock()
-
-# # Define the transport class (corrected from your code)
-# class transport:
-#     """Calculates magnetic field strength, diffusion coefficient and diffusion radius
-#     in the ISM and in a molecular cloud."""
-    
-#     chiism = 1.
-#     cr_delta = 0.5
-    
-#     def __init__(self, D0=3*10**(26) *u.cm**2 /u.s):
-#         self.D_0 = D0
-#         # Galactic Diffusion Coefficient (cm^2 s^-1) at 1 GeV
-#         # FAST = 3x10^27 SLOW = 3x10^26
-    
-#     # Magnetic Field Strength
-#     @u.quantity_input(dens=u.cm**-3)
-#     def B_mag(self, dens) -> u.uG:
-#         """Returns the magnetic field strength of the cloud (:math:`\mathrm{\mu G}`)
-#         based on `Crutcher et al. 2010, ApJ 725 466
-#         <https://iopscience.iop.org/article/10.1088/0004-637X/725/1/466>`_ (eq. 21).
-        
-#         Parameter
-#         ----------
-#         dens: :class:`~astropy.units.Quantity`
-#             Number density of the molecular cloud (:math:`\mathrm{cm}^{-3}`)
-#         """
-#         B = np.where(dens > 300*u.cm**-3,
-#                      10*u.uG * (dens/(300*u.cm**-3))**0.65,
-#                      10*u.uG)
-#         return B  # micro G
-    
-#     @u.quantity_input(Ep=u.GeV, dens=u.cm**-3)
-#     def Diffusion_Coefficient(self, Ep, dens, chi=0.05, ism=0) -> u.cm**2/u.s:  # input: GeV
-#         """Returns the diffusion coefficient of the ISM or the cloud (:math:`\mathrm{cm}^{2} \mathrm{/s}`)
-#         based on number density of the medium.
-        
-#         Parameters
-#         ----------
-#         Ep : :class:`~astropy.units.Quantity` or array-like
-#             Energy of particles (GeV)
-#         dens: :class:`~astropy.units.Quantity`
-#             Number density (:math:`\mathrm{cm}^{-3}`)
-#         """
-#         # chi = 1, no suppression in the ISM = larger diffusion coefficient
-#         if ism:
-#             d_coeff = self.chiism * self.D_0 * ((Ep / (1.*u.GeV)) / (3. / 3.)) ** 0.5  # make this 3 micro gaus
-#         else:
-#             d_coeff = chi * self.D_0 * (((Ep / (1.*u.GeV))) / (self.B_mag(dens) / (3*u.microgauss))) ** 0.5  # cm^2s^-1
-#         return d_coeff
-    
-#     @u.quantity_input(Ep=u.GeV, a=u.s, dens=u.cm**-3)
-#     def R_diffusion(self, Ep, a, dens, chi=0.05, ism=0) -> u.cm:
-#         """Returns how far the accelerated particles can
-#         propagate by diffusion in the ISM or in the molecular cloud (cm).
-        
-#         Parameters
-#         ----------
-#         Ep : :class:`~astropy.units.Quantity`
-#             Energy of particles (GeV)
-#         a : :class:`~astropy.units.Quantity`
-#             Time of particle propagation in the medium. (seconds)
-#         dens: :class:`~astropy.units.Quantity`
-#             Number density (:math:`\mathrm{cm}^{-3}`)
-#         """
-#         R_dif = 2 * np.sqrt(self.Diffusion_Coefficient(Ep, dens, chi=chi, ism=ism) * a.to(u.s))  # no frac contribution
-#         return R_dif
-
 #=========================== Unit tests for the "transport" class starts here ===================#
 
 class TestTransportInitialization:
@@ -1987,96 +2012,8 @@ except ImportError:
     injection = MockInjection
 
 from craic.SNR_Cloud_Flux import SNR_Cloud_Flux, find_nearest, sigmoid_blend
-# # Utility functions from original code
-# def find_nearest(array, value):
-#     array = np.asarray(array)
-#     idx = (np.abs(array-value)).argmin()
-#     return idx
 
-# def sigmoid_blend(E, pflux_low, pflux_high, E1=0.07, E2=0.13, a=3):
-#     E = np.asarray(E)
-#     Ec = 0.5 * (E1 + E2)
-#     delta = (E2 - E1) / a
-#     w = 1 / (1 + np.exp((E - Ec) / delta))
-#     return w * pflux_low + (1 - w) * pflux_high
-
-
-# class SNR_Cloud_Flux:
-#     """SNR Cloud Flux calculator for testing."""
-    
-#     def __init__(self, chi=0.05, distance_SNR=2000*u.pc, radius_MC=10*u.pc, 
-#                  Eg_lo=1.0*u.GeV, Eg_hi=3e3*u.TeV, accel_type='Impulsive', 
-#                  snr_typeII=True, F_gal=False, palpha=2.0, D_fast=True, flag_low=True):
-        
-#         # Initialize module instances
-#         self.part = particles()
-#         self.tran = transport()
-#         self.acce = accelerator()
-#         self.fl = flux()
-        
-#         # Set up energy arrays
-#         N = 200
-#         Eg_edges = np.logspace(start=np.log10(Eg_lo.to(u.TeV).value),
-#                               stop=np.log10(Eg_hi.to(u.TeV).value), 
-#                               num=N+1) * u.TeV
-#         self.Egs = np.sqrt(Eg_edges[:-1] * Eg_edges[1:])
-#         self.dEgs = np.diff(Eg_edges)
-        
-#         Ep_edges = np.logspace(0, 6.48, 1001) * u.GeV
-#         self.Eps = np.sqrt(Ep_edges[:-1] * Ep_edges[1:])
-#         self.dEps = np.diff(Ep_edges)
-        
-#         # Store parameters
-#         self.chi = chi
-#         self.distance_SNR = distance_SNR
-#         self.radius_MC = radius_MC
-#         self.accel_type = accel_type
-#         self.snr_typeII = snr_typeII
-#         self.F_gal = F_gal
-#         self.palpha = palpha
-#         self.D_fast = D_fast
-#         self.flag_low = flag_low
-        
-#         # Physical constants
-#         self.m_pion = 135. * u.MeV
-#         self.m_proton = 938. * u.MeV
-#         self.Emin_g = self.Egs + self.m_pion**2 / (4. * self.Egs)
-        
-#         self._setup_parameters()
-    
-#     def _setup_parameters(self):
-#         """Set up initial parameters."""
-#         np.seterr(all="ignore")
-#         self.N0 = self.part.NormEbudget()
-        
-#         if not self.palpha == 2.0:
-#             self.part.alpha = self.palpha
-            
-#         if self.D_fast:
-#             self.tran.D_0 = 3e27 * u.cm**2 / u.s
-#         else:
-#             self.tran.D_0 = 3e26 * u.cm**2 / u.s
-    
-#     def compute_flux(self, nh2, dist, age):
-#         """Simplified compute_flux for testing."""
-#         # Mock a simple computation that returns physically reasonable values
-#         E_gamma = self.Egs
-        
-#         # Create mock gamma-ray flux (power law with exponential cutoff)
-#         flux_norm = 1e-12 / (u.TeV * u.cm**2 * u.s)
-#         E_cutoff = 10 * u.TeV
-#         gamma_flux = flux_norm * (E_gamma / u.TeV)**(-2.0) * np.exp(-E_gamma / E_cutoff)
-        
-#         # Mock neutrino fluxes (factor ~3 lower than gamma)
-#         nu_flux = gamma_flux / 3
-#         nu_e = nu_mu = nu_tau = nu_flux / 3  # Equal flavors after oscillation
-        
-#         return E_gamma, gamma_flux, nu_flux, nu_e, nu_mu, nu_tau
-
-
-# =============================================================================
-# UNIT TESTS
-# =============================================================================
+#========================== Unit tests for utility functions starts here ===================#
 
 class TestUtilityFunctions:
     """Test utility functions."""
