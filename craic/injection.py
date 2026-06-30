@@ -72,7 +72,7 @@ def compute_pflux_impulsive_point(N_0, Ep, d, a, dens, chi=0.05,
     """
     Compute differential proton flux density (:math:`\mathrm{GeV}^{-1}\,\mathrm{cm}^{-3}`) for an 
     impulsive injection from a point source as given by 
-    `Aharonian & Atoyan (1996), A&A 309, 917 <https://ui.adsabs.harvard.edu/abs/1996A%26A...309..917A/abstract>`_ (eq. 3).
+    `Aharonian & Atoyan (1996), A&A 309, 917 <https://ui.adsabs.harvard.edu/abs/1996A%26A...309..917A/abstract>`__ (eq. 3).
     
 
     Parameters
@@ -218,7 +218,7 @@ def compute_pflux_continuous_point(N_0, Ep, d, a, dens, chi=0.05,
         ism=1, alpha=2.0):
     """
     Compute differential proton flux density (:math:`\mathrm{GeV}^{-1}\,\mathrm{cm}^{-3}`) for a continuous injection 
-    from a point source as given by `Aharonian & Atoyan (1996), A&A 309, 917 <https://ui.adsabs.harvard.edu/abs/1996A%26A...309..917A/abstract>`_ (eq. 8).
+    from a point source as given by `Aharonian & Atoyan (1996), A&A 309, 917 <https://ui.adsabs.harvard.edu/abs/1996A%26A...309..917A/abstract>`__ (eq. 8).
     
     Parameters
     ----------
@@ -288,12 +288,17 @@ def e2R(e, Z=1) -> u.GV:
 def compute_fgal(E) -> u.GeV**(-1) * u.cm**(-3):
     """
     Returns differential proton density of galactic CRs (:math:`\mathrm{GeV}^{-1}\,\mathrm{cm}^{-3}`) 
-    measured by `AMS Collab. (2015), PRL 114 171103 <https://journals.aps.org/prl/pdf/10.1103/PhysRevLett.114.171103>`_.
+    measured by the AMS Collaboration.
 
     Parameters
     ----------
     E : :class:`~astropy.units.Quantity` or array-like
         Energy of Galactic cosmic rays. (GeV)
+
+    Reference
+    ---------
+    AMS Collaboration (2015), Phys. Rev. Lett. 114, 171103
+    https://journals.aps.org/prl/pdf/10.1103/PhysRevLett.114.171103
     """
     R = e2R(E)
 
