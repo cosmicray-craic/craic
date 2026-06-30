@@ -1,42 +1,82 @@
-.. craic documentation master file, created by
-   sphinx-quickstart on Wed Jul 16 18:12:05 2025.
-   You can adapt this file completely to your liking, but it should at least
-   contain the root `toctree` directive.
 
-Welcome to craic's documentation!
-=================================
+
+CRAIC: Cosmic Ray Acceleration and Interactions with Clouds
+============================================================
+
+Welcome to CRAIC's documentation!
+
+CRAIC is a Python framework for modelling cosmic-ray acceleration, propagation,
+and hadronic interactions in supernova remnant–molecular cloud systems, producing
+gamma-ray and neutrino emission in astrophysical environments.
+
+.. .. image:: _static/example_spectrum.png
+..    :width: 600px
+..    :align: center
+
+Overview
+--------
+CRAIC provides a physically motivated, modular pipeline linking:
+
+- particle acceleration in supernova remnants
+- energy-dependent cosmic-ray escape
+- diffusion through the interstellar medium and molecular clouds
+- hadronic interactions producing gamma rays and neutrinos
+
+The framework is designed for interpretability and a lightweight exploration of
+parameter space for comparison with gamma-ray data.
+
+Key capabilities
+----------------
+- Cosmic-ray acceleration in supernova remnant and particle escape
+- Diffusion in ISM and dense molecular clouds
+- Proton–proton interaction kernels
+- Gamma-ray and neutrino emission modelling
+
+
+Getting started
+---------------
+To run your first CRAIC calculation:
 
 .. toctree::
    :maxdepth: 2
-   
-   subpages/project
-   subpages/installation
-   subpages/tutorial
-   subpages/versions
-   api
 
-Introduction
-------------
+   quickstart
+   installation
 
-This is the documentation page for the `CRAIC <https://github.com/cosmicray-craic/craic>`_ python pacakge (Cosmic Ray Acceleration and Interactions with Clouds).
-It models the accelerated cosmic rays from an accelerator, transport through the intervening interstellar medium (ISM), 
-and the subsequent p-p interactions with interstellar clouds. Secondary gamma-ray and neutrino spectra are calculated as a result.
+Tutorials and Examples
+----------------------
+Explore physics tutorials and examples:
 
-Project details
----------------
+.. toctree::
+   :maxdepth: 2
 
-For the details of the project, relevant publications, and the team of contributors, please see :doc:`Project Details <subpages/project>`. 
+   tutorial
 
-Enquiries
----------
-
-If you have any enquires or are asking for help, please create a Github issue or email us at "email". 
-
-Versions
+Citation
 --------
 
-The updated versions are listed here.
+For citations, please cite the publication `Mitchell et al. (2021) <https://academic.oup.com/mnras/article/503/3/3522/6162638?login=false>`_. 
 
-For more details, please refer to the Github repository: `CRAIC <https://github.com/cosmicray-craic/craic>`_.
+Contact
+---------
+
+If you have any enquires or want to provide any feedback, please create a Github issue in the project's repository `CRAIC <https://github.com/cosmicray-craic/craic>`_ 
+or email `alison.mw.mitchell@fau.de`. 
+
+API reference
+-------------
+Technical documentation of all modules:
+
+.. toctree::
+   :maxdepth: 2
+
+   api
+
+
+
+
+
+
+
 
 
